@@ -5,7 +5,8 @@
 use std::mem::MaybeUninit;
 
 use pinocchio::{
-    account_info::AccountInfo, log::sol_log_64, msg, pubkey::Pubkey, syscalls::sol_log_pubkey,
+    account_info::AccountInfo, log::sol_log_64, msg, pubkey, pubkey::Pubkey,
+    syscalls::sol_log_pubkey,
 };
 
 /// IF YOU USE THIS PLS REMEMBER TO USE THIS AS HEAPSTART
@@ -122,5 +123,9 @@ pub unsafe extern "C" fn entrypoint(mut input: *mut u8) -> u32 {
 #[inline(always)]
 #[allow(unused)]
 pub fn process(program_id: &Pubkey, accounts: &[AccountInfo], data: &[u8]) -> u32 {
+    for account in accounts {
+        pubkey::log(account.key());
+    }
+    pinocchio_log::log!("{}", data);
     0
 }

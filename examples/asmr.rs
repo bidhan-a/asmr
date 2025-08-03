@@ -21,7 +21,11 @@ fn main() {
         let ixn = Instruction {
             program_id,
             accounts: (0..n)
-                .map(|_| AccountMeta::new_readonly(Pubkey::new_unique(), false))
+                .map(|_| {
+                    let pk = Pubkey::new_unique();
+                    println!("input pubkey: {:?}", pk);
+                    AccountMeta::new_readonly(pk, false)
+                })
                 .collect(),
             data: vec![1, 2, 3],
         };
@@ -45,10 +49,12 @@ fn main() {
 
     for n in [2, 4, 8, 16, 32, 64] {
         println!("\nFor {n} dup accounts:");
+        let pubkey = Pubkey::new_unique();
+        println!("input pubkey {:?}", pubkey);
         // nondup;
         let ixn = Instruction {
             program_id,
-            accounts: vec![AccountMeta::new_readonly(Pubkey::new_unique(), false); n],
+            accounts: vec![AccountMeta::new_readonly(pubkey, false); n],
             data: vec![1, 2, 3],
         };
         let msg = Message::new(&[ixn], Some(&payer));
